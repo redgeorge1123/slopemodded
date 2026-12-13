@@ -4,7 +4,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Slope | Reds Mod Menu</title>
+
+<!-- BROWSER FAVICON -->
+<link rel="icon" type="image/png" sizes="32x32" href="/images/slope.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/images/slope.png">
+
+<!-- IPHONE SHORTCUT ICON -->
+<link rel="apple-touch-icon" sizes="180x180" href="/images/slope.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reds Modded Slope">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<!-- WEBSITE PREVIEW -->
+<meta property="og:title" content="Slope | Reds Mod Menu">
+<meta property="og:description" content="Play Slope with Reds Mod Menu!">
+<meta property="og:image" content="/images/reds-preview.png">
+<meta property="og:type" content="website">
+
+<!-- THEME -->
+<meta name="theme-color" content="#101010">
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cgolden15/Slope-Game@HEAD/TemplateData/style.css">
 
@@ -245,6 +265,7 @@ startSlope();
 
 <script>
 (() => {
+
     const categories = {
         Movement: [
             "Fly","Jump","Double Jump","Triple Jump",
@@ -348,6 +369,7 @@ startSlope();
              mod.category === activeCategory) &&
             mod.name.toLowerCase().includes(query)
         ).forEach(mod => {
+
             const item = document.createElement("div");
             item.className = "redsMod";
 
@@ -396,6 +418,7 @@ startSlope();
         if (effects[mod.name]) {
             game.style.filter =
                 mod.enabled ? effects[mod.name][0] : "";
+
             if (mod.name === "Mirror Screen") {
                 game.style.transform =
                     mod.enabled ? "scaleX(-1)" : "";
@@ -473,6 +496,7 @@ startSlope();
     updateTabs();
     renderMods();
     updateCounter();
+
 })();
 </script>
 
