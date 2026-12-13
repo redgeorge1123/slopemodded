@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slope | Reds Mod Menu</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cgolden15/Slope-Game@HEAD/TemplateData/style.css">
+
+<script src="https://cdn.jsdelivr.net/gh/cgolden15/Slope-Game@HEAD/TemplateData/UnityProgress.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/cgolden15/Slope-Game@HEAD/TemplateData/unityloader41.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: Arial, sans-serif;
+}
+
+.webgl-content, #gameContainer {
+    width: 100%;
+    height: 100%;
+}
+
+#redsMenu {
+    position: fixed;
+    display: none;
+    z-index: 99999;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 420px;
+    max-width: 95vw;
+    height: 550px;
+    max-height: 85vh;
+    background: #101010;
+    color: white;
+    border: 2px solid #ff2525;
+    border-radius: 12px;
+    box-shadow: 0 0 30px #ff252566;
+    overflow: hidden;
+}
+
+#redsHeader {
+    padding: 17px;
+    background: #240808;
+    border-bottom: 2px solid red;
+    cursor: move;
+    user-select: none;
+}
+
+#redsHeader h2 {
+    margin: 0;
+    color: #ff3030;
+    text-shadow: 0 0 12px red;
+}
+
+#redsHeader small { color: #aaa; }
+
+#redsClose {
+    float: right;
+    background: #c00000;
+    color: white;
+    border: 0;
+    padding: 7px 12px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+#redsSearch {
+    margin: 12px;
+    width: calc(100% - 24px);
+    padding: 11px;
+    background: #222;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 6px;
+}
+
+#redsTabs {
+    display: flex;
+    gap: 5px;
+    padding: 0 10px 10px;
+    overflow-x: auto;
+}
+
+.redsTab {
+    padding: 8px 11px;
+    color: white;
+    background: #252525;
+    border: 1px solid #444;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.redsTab.active {
+    background: #bd0000;
+    border-color: red;
+}
+
+#redsMods {
+    height: calc(100% - 190px);
+    overflow-y: auto;
+    padding: 5px 12px 35px;
+}
+
+.redsMod {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1c1c1c;
+    border: 1px solid #333;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 7px;
+}
+
+.redsMod strong {
+    display: block;
+    font-size: 14px;
+}
+
+.redsMod small {
+    color: #999;
+    font-size: 10px;
+}
+
+.redsSwitch input { display: none; }
+
+.redsSwitch span {
+    display: block;
+    width: 42px;
+    height: 22px;
+    background: #444;
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+}
+
+.redsSwitch span:after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 3px;
+    left: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: .2s;
+}
+
+.redsSwitch input:checked + span {
+    background: red;
+}
+
+.redsSwitch input:checked + span:after {
+    transform: translateX(20px);
+}
+
+#redsFooter {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+    background: #171717;
+    border-top: 1px solid #444;
+    color: #aaa;
+    font-size: 11px;
+}
+
+#redsFooter b { color: red; }
+
+#redsOpen {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 99998;
+    background: #180707;
+    color: red;
+    border: 1px solid red;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="webgl-content">
+    <div id="gameContainer"></div>
+</div>
+
+<button id="redsOpen" onclick="toggleRedsMenu()">
+    REDS MOD MENU [TAB]
+</button>
+
+<div id="redsMenu">
+    <div id="redsHeader">
+        <button id="redsClose" onclick="toggleRedsMenu()">✕</button>
+        <h2>REDS MOD MENU</h2>
+        <small>SLOPE EDITION | 110 OPTIONS</small>
+    </div>
+
+    <input id="redsSearch" placeholder="Search mods...">
+
+    <div id="redsTabs"></div>
+    <div id="redsMods"></div>
+
+    <div id="redsFooter">
+        Press <b>TAB</b> to toggle |
+        <b id="redsCount">0</b> enabled
+    </div>
+</div>
+
+<script>
+var gameInstance;
+
+function startSlope() {
+    gameInstance = UnityLoader.instantiate(
+        "gameContainer",
+        "https://cdn.jsdelivr.net/gh/cgolden15/Slope-Game@HEAD/Build/slope.json",
+        {
+            onProgress: UnityProgress,
+            Module: {
+                onRuntimeInitialized: function() {
+                    UnityProgress(gameInstance, "complete");
+                }
+            }
+        }
+    );
+}
+
+startSlope();
+</script>
+
+<script>
+(() => {
+    const categories = {
+        Movement: [
+            "Fly","Jump","Double Jump","Triple Jump",
+            "Infinite Jump","High Jump","Low Jump",
+            "Air Control","Movement Boost","Auto Jump"
+        ],
+        Speed: [
+            "Speed Changer","Speed Boost","Slow Motion",
+            "Super Speed","Low Speed","Time Control",
+            "Game Speed","Acceleration Boost",
+            "Deceleration Control","Speed Stabilizer"
+        ],
+        Physics: [
+            "Gravity Changer","Low Gravity","High Gravity",
+            "Zero Gravity","Physics Control","Bounce Mode",
+            "Air Physics","Fall Control","Momentum Control",
+            "Physics Stabilizer"
+        ],
+        Visuals: [
+            "Brightness Boost","Grayscale","Invert Colors",
+            "High Contrast","Mirror Screen","Hide Banner",
+            "Visual Enhancement","Dark Mode","Red Screen",
+            "Visual Effects"
+        ],
+        Camera: [
+            "Camera Zoom","Camera Shake","Camera Smoothing",
+            "Camera Rotation","Camera Effects","Wide View",
+            "Narrow View","Camera Stabilizer","Camera Reset",
+            "Camera Sensitivity"
+        ],
+        Gameplay: [
+            "Auto Restart","Practice Mode","Score Display",
+            "Distance Display","Game Timer","HUD Toggle",
+            "Game Pause","Game Resume","Level Display",
+            "Gameplay Statistics"
+        ],
+        Ball: [
+            "Ball Color","Ball Glow","Ball Trail",
+            "Ball Effects","Ball Visibility","Ball Size",
+            "Ball Outline","Ball Shadow","Ball Highlight",
+            "Ball Appearance"
+        ],
+        Effects: [
+            "Particle Effects","Glow Effects","Motion Blur",
+            "Screen Shake","Trail Effects","Color Effects",
+            "Rainbow Mode","Neon Mode","Blur Effects",
+            "Visual Filters"
+        ],
+        Controls: [
+            "Control Settings","Keyboard Controls","Mouse Controls",
+            "Input Display","Input Statistics","Control Sensitivity",
+            "Control Smoothing","Key Display","Input Effects",
+            "Control Reset"
+        ],
+        Other: [
+            "Mod Notifications","Show FPS","Show Ping",
+            "Performance Display","Debug Display","Game Information",
+            "Reset Mods","Mod Status","Mod Counter",
+            "Menu Effects"
+        ],
+        Extra: [
+            "Extra Mod 1","Extra Mod 2","Extra Mod 3",
+            "Extra Mod 4","Extra Mod 5","Extra Mod 6",
+            "Extra Mod 7","Extra Mod 8","Extra Mod 9",
+            "Extra Mod 10"
+        ]
+    };
+
+    const mods = Object.entries(categories).flatMap(
+        ([category, names]) =>
+            names.map(name => ({
+                name,
+                category,
+                enabled: false
+            }))
+    );
+
+    const menu = document.getElementById("redsMenu");
+    const tabs = document.getElementById("redsTabs");
+    const list = document.getElementById("redsMods");
+    const search = document.getElementById("redsSearch");
+
+    let activeCategory = "Movement";
+
+    function updateTabs() {
+        [...tabs.children].forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.textContent === activeCategory
+            );
+        });
+    }
+
+    function renderMods() {
+        list.innerHTML = "";
+
+        const query = search.value.toLowerCase();
+
+        mods.filter(mod =>
+            (activeCategory === "All" ||
+             mod.category === activeCategory) &&
+            mod.name.toLowerCase().includes(query)
+        ).forEach(mod => {
+            const item = document.createElement("div");
+            item.className = "redsMod";
+
+            const info = document.createElement("div");
+            const title = document.createElement("strong");
+            const desc = document.createElement("small");
+
+            title.textContent = mod.name;
+            desc.textContent =
+                "Requires game integration unless browser-supported.";
+
+            info.append(title, desc);
+
+            const label = document.createElement("label");
+            label.className = "redsSwitch";
+
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = mod.enabled;
+
+            const slider = document.createElement("span");
+
+            input.onchange = () => {
+                mod.enabled = input.checked;
+                applyMod(mod);
+                updateCounter();
+            };
+
+            label.append(input, slider);
+            item.append(info, label);
+            list.append(item);
+        });
+    }
+
+    function applyMod(mod) {
+        const game = document.getElementById("gameContainer");
+
+        const effects = {
+            "Brightness Boost": ["brightness(1.5)", "brightness(1)"],
+            "Grayscale": ["grayscale(1)", "grayscale(0)"],
+            "Invert Colors": ["invert(1)", "invert(0)"],
+            "High Contrast": ["contrast(1.7)", "contrast(1)"],
+            "Mirror Screen": ["scaleX(-1)", "scaleX(1)"]
+        };
+
+        if (effects[mod.name]) {
+            game.style.filter =
+                mod.enabled ? effects[mod.name][0] : "";
+            if (mod.name === "Mirror Screen") {
+                game.style.transform =
+                    mod.enabled ? "scaleX(-1)" : "";
+            }
+        }
+    }
+
+    function updateCounter() {
+        document.getElementById("redsCount").textContent =
+            mods.filter(mod => mod.enabled).length;
+    }
+
+    Object.keys(categories).concat(["All"]).forEach(category => {
+        const button = document.createElement("button");
+        button.className = "redsTab";
+        button.textContent = category;
+
+        button.onclick = () => {
+            activeCategory = category;
+            updateTabs();
+            renderMods();
+        };
+
+        tabs.append(button);
+    });
+
+    window.toggleRedsMenu = function() {
+        menu.style.display =
+            menu.style.display === "block" ? "none" : "block";
+    };
+
+    document.addEventListener("keydown", event => {
+        if (
+            event.key === "Tab" &&
+            !["INPUT","TEXTAREA"].includes(
+                document.activeElement.tagName
+            )
+        ) {
+            event.preventDefault();
+            toggleRedsMenu();
+        }
+    });
+
+    search.addEventListener("input", renderMods);
+
+    // Drag the menu
+    const header = document.getElementById("redsHeader");
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    header.addEventListener("pointerdown", event => {
+        if (event.target.closest("button")) return;
+
+        dragging = true;
+        const rect = menu.getBoundingClientRect();
+
+        offsetX = event.clientX - rect.left;
+        offsetY = event.clientY - rect.top;
+
+        menu.style.transform = "none";
+        header.setPointerCapture(event.pointerId);
+    });
+
+    header.addEventListener("pointermove", event => {
+        if (!dragging) return;
+
+        menu.style.left = event.clientX - offsetX + "px";
+        menu.style.top = event.clientY - offsetY + "px";
+    });
+
+    header.addEventListener("pointerup", () => dragging = false);
+    header.addEventListener("pointercancel", () => dragging = false);
+
+    updateTabs();
+    renderMods();
+    updateCounter();
+})();
+</script>
+
+</body>
+</html>
